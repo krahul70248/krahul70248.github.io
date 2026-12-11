@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import {test} from 'node:test';
+const root=process.cwd(), read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const home=read('index.html'),brief=read('brief.html'), origin='https://krahul70248.github.io';
+test('all internal pages, assets, links and anchors exist with unique IDs',()=>{
+ for(const [name,html] of [['index.html',home],['brief.html',brief]]){
+  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(new Set(ids).size,ids.length,name);
+  for(const [,attribute,value] of html.matchAll(/\b(href|src)="([^"]+)"/g)){
+   if(/^(data:|mailto:|tel:)/i.test(value))continue;
+   const u=new URL(value,origin+'/'+name);
+   if(u.origin!==origin)continue;
+   const file=u.pathname==='/'?'index.html':decodeURIComponent(u.pathname.slice(1));
+   assert.ok(fs.existsSync(path.join(root,file)),`${name}: missing ${attribute} ${value}`);
+   if(u.hash&&file.endsWith('.html'))assert.ok(read(file).includes('id="'+decodeURIComponent(u.hash.slice(1))+'"'),`${name}: missing anchor ${value}`);
+  }
+ }
+});
+test('production links, canonical, robots and sitemap stay synchronized',()=>{
+ for(const name of ['bizpilot-ai','vidsense-ai','decision-compass','diksha-enterprises'])
+   assert.ok(home.includes('href="https://'+name+'.krahul70248.workers.dev/"'),name);
+ assert.doesNotMatch(home,/href="https:\/\/[^"]+\.chatgpt\.site/);
+ assert.match(home,/<link rel="canonical" href="https:\/\/krahul70248\.github\.io\/"/);
+ assert.match(home,/<meta name="google-site-verification" content="[^"]+"/);
+ assert.match(read('robots.txt'),/Allow: \/[\r\n]/);
+ assert.match(read('robots.txt'),/Sitemap: https:\/\/krahul70248\.github\.io\/sitemap\.xml/);
+ for(const [,u] of read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)){
+   assert.equal(new URL(u).origin,origin);assert.ok(fs.existsSync(path.join(root,new URL(u).pathname.slice(1)||'index.html')));
+ }
+});
+test('both download and preview links lead to genuine PDF files',()=>{
+ const pdfs=fs.readdirSync(root).filter(f=>f.endsWith('.pdf'));assert.equal(pdfs.length,2);
+ for(const f of pdfs){
+  const b=fs.readFileSync(path.join(root,f));assert.equal(b.subarray(0,4).toString(),'%PDF');
+  assert.ok(b.length>1000);assert.ok(b.subarray(-1024).toString().includes('%%EOF'));
+  assert.equal([...home.matchAll(new RegExp('href="'+f.replaceAll('.','\\.')+'"','g'))].length,2);
+ }
+});
+test('theme preference and all project filters work with normal or denied local storage',()=>{
+ const classes=()=>{const s=new Set();return {toggle(c,on){on?s.add(c):s.delete(c)},contains:c=>s.has(c)}};
+ const make=attrs=>({dataset:attrs,hidden:false,classList:classes(),setAttribute(k,v){this[k]=v},addEventListener(n,f){this[n]=f}});
+ const categories=[...home.matchAll(/class="project(?: [^"]*)?" data-category="([^"]+)"/g)].map(x=>x[1]);assert.equal(categories.length,7);
+ const filterNames=[...home.matchAll(/data-filter="([^"]+)"/g)].map(x=>x[1]);assert.deepEqual(filterNames,['all','ai','web','tools']);
+ for(const allowStorage of [true,false]){
+  const buttons=filterNames.map(filter=>make({filter})),projects=categories.map(category=>make({category})),theme=make({}),result=make({});
+  const doc={body:{classList:classes()},getElementById:id=>id==='theme'?theme:result,querySelectorAll:sel=>sel==='.filter'?buttons:projects};
+  const storage={getItem(){if(!allowStorage)throw Error('denied');return 'light'},setItem(k,v){if(!allowStorage)throw Error('denied');this.last=v}};
+  vm.runInNewContext(read('app.js'),{document:doc,localStorage:storage});
+  assert.equal(doc.body.classList.contains('light'),allowStorage);
+  theme.click();assert.equal(doc.body.classList.contains('light'),!allowStorage);
+  for(const button of buttons){button.click();const expected=categories.filter(c=>button.dataset.filter==='all'||c.split(' ').includes(button.dataset.filter)).length;
+   assert.equal(projects.filter(p=>!p.hidden).length,expected);assert.equal(result.textContent,'Showing '+expected+' projects');
+   assert.equal(button['aria-pressed'],'true');assert.equal(buttons.filter(b=>b['aria-pressed']==='true').length,1);
+  }
+ }
+});
