@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://krahul70248.github.io/sitemap.xml
