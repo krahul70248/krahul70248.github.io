@@ -1,0 +1,53 @@
+name: Deploy verified portfolio
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run portfolio QA
+        run: node --test .github/scripts/portfolio-regression.mjs
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Prepare public files only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp -- .nojekyll index.html brief.html app.js style.css favicon.svg social.png robots.txt sitemap.xml \
+            Rahul_Kumar_SDE_Resume_Updated.pdf Rahul_Kumar_Business_Operations_Resume.pdf _site/
+      - name: Upload static site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
