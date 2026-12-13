@@ -66,3 +66,13 @@ test('flagship and team project stay reachable from both entry points',()=>{
  assert.match(home,/id="projects">\s*<article class="project flagship"/);
  assert.ok(home.includes('Showing 9 projects'));
 });
+
+test('recruiter contact uses the preferred email consistently',()=>{
+ const preferred='krahul70249@gmail.com';
+ for(const html of [home,brief]){
+  const emailLinks=[...html.matchAll(/href="mailto:([^"]+)"/g)].map(m=>m[1]);
+  assert.ok(emailLinks.length>0);
+  assert.ok(emailLinks.every(email=>email===preferred));
+  assert.ok(!html.includes('krahul70248@gmail.com'));
+ }
+});
