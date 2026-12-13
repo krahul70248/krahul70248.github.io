@@ -41,7 +41,7 @@ test('both download and preview links lead to genuine PDF files',()=>{
 test('theme preference and all project filters work with normal or denied local storage',()=>{
  const classes=()=>{const s=new Set();return {toggle(c,on){on?s.add(c):s.delete(c)},contains:c=>s.has(c)}};
  const make=attrs=>({dataset:attrs,hidden:false,classList:classes(),setAttribute(k,v){this[k]=v},addEventListener(n,f){this[n]=f}});
- const categories=[...home.matchAll(/class="project(?: [^"]*)?" data-category="([^"]+)"/g)].map(x=>x[1]);assert.equal(categories.length,7);
+ const categories=[...home.matchAll(/class="project(?: [^"]*)?" data-category="([^"]+)"/g)].map(x=>x[1]);assert.equal(categories.length,9);
  const filterNames=[...home.matchAll(/data-filter="([^"]+)"/g)].map(x=>x[1]);assert.deepEqual(filterNames,['all','ai','web','tools']);
  for(const allowStorage of [true,false]){
   const buttons=filterNames.map(filter=>make({filter})),projects=categories.map(category=>make({category})),theme=make({}),result=make({});
@@ -55,4 +55,14 @@ test('theme preference and all project filters work with normal or denied local 
    assert.equal(button['aria-pressed'],'true');assert.equal(buttons.filter(b=>b['aria-pressed']==='true').length,1);
   }
  }
+});
+
+test('flagship and team project stay reachable from both entry points',()=>{
+ for(const html of [home,brief]){
+  assert.ok(html.includes('href="https://jan-drishti-gules.vercel.app/"'));
+  assert.ok(html.includes('docs/jan-drishti/README.md'));
+  assert.ok(html.includes('docs/vigilens/verification.md'));
+ }
+ assert.match(home,/id="projects">\s*<article class="project flagship"/);
+ assert.ok(home.includes('Showing 9 projects'));
 });

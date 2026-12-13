@@ -13,3 +13,10 @@
 .resume-doc svg{width:38px;height:46px}.resume-info{min-width:0;flex:1}.resume-info h3{font-size:23px;line-height:1.2;margin:3px 0 9px}.resume-info>p:not(.category){color:var(--sub);margin:0 0 15px}.resume-info .category{margin:0}.resume-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}.resume-links .button{padding:10px 16px;min-height:42px}.resume-links>a:not(.button){color:var(--accent);font-weight:650}.resume-links>span{font-size:12px;color:var(--muted)}
 .pr-detail{border-top:1px solid var(--line);padding-top:12px;margin:16px 0 10px}.pr-detail summary{cursor:pointer;color:var(--accent);font-weight:650}.pr-detail ul{margin:8px 0;padding-left:18px}.pr-detail li{margin:8px 0}.pr-detail a{font-weight:500}.pr-detail a span{font-weight:750}.source-card .pr-note{font-size:12px;color:var(--muted);margin:8px 0}
 @media(max-width:760px){.resume-grid{grid-template-columns:minmax(0,1fr)}.resume-card{padding:20px;gap:14px}.resume-doc{flex-basis:46px;height:58px}.resume-doc svg{width:27px;height:34px}.resume-info h3{font-size:20px}.github-inline{padding:8px 0}}
+
+.flagship{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.14fr;align-items:center;border-color:var(--accent)}
+.flagship .project-body{min-width:0;padding:clamp(21px,3vw,40px)}
+.flagship h3{font-size:clamp(29px,3.2vw,44px);letter-spacing:-.045em}
+.jd-preview{display:block;margin:22px 22px 22px 0;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.jd-preview img{display:block;width:100%;height:auto}
+@media(max-width:850px){.flagship{grid-template-columns:1fr}.jd-preview{margin:0 20px 20px}}
