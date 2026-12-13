@@ -76,3 +76,15 @@ test('recruiter contact uses the preferred email consistently',()=>{
   assert.ok(!html.includes('krahul70248@gmail.com'));
  }
 });
+
+
+test('JAN-DRISHTI engineering evidence and current upstream submissions are visible',()=>{
+ const evidence=home.match(/<section[^>]*id="evidence"[\s\S]*?<\/section>/)?.[0]??'';
+ assert.match(evidence,/id="jan-drishti-evidence"/);
+ for(const label of ['101</strong>','71</strong>','69</strong>','4/4</strong>','Unknown is not zero','Validation boundary','spending.test.mjs','49164219768'])assert.ok(evidence.includes(label),label);
+ assert.match(home,/href="#jan-drishti-evidence"/);assert.match(brief,/101 public evidence entries/);
+ for(const [prefix,first,last] of [['https://github.com/google/quota-monitoring-solution/pull/',104,109],['https://github.com/deepseek-ai/DeepSeek-VL2/pull/',159,164]])for(let n=first;n<=last;n++)assert.ok(home.includes('href="'+prefix+n+'"'),prefix+n);
+ assert.equal([...home.matchAll(/6 open · 0 merged/g)].length,2);
+ assert.ok(home.includes('12</strong><span>Open upstream PRs'));
+ assert.ok(brief.includes('Six Google quota-monitoring-solution PRs and six DeepSeek-VL2 PRs'));
+});

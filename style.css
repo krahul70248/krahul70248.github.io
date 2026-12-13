@@ -20,3 +20,9 @@
 .jd-preview{display:block;margin:22px 22px 22px 0;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 .jd-preview img{display:block;width:100%;height:auto}
 @media(max-width:850px){.flagship{grid-template-columns:1fr}.jd-preview{margin:0 20px 20px}}
+
+/* Featured civic engineering evidence */
+.civic-evidence{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:start;border-color:var(--accent)}
+.civic-copy,.civic-results{min-width:0}.civic-copy p{margin:0 0 13px}.civic-copy h3{font-size:clamp(27px,3.2vw,39px);line-height:1.1;letter-spacing:-.04em}.civic-label{margin:0;font-weight:650;font-size:14px;color:var(--accent)!important}.civic-stats{margin:12px 0 16px}.civic-stats strong{font-size:clamp(26px,3vw,36px)}.civic-stats span{font-size:14px;line-height:1.4}.civic-stats>div{min-width:0}.civic-boundary{margin:0;border-left:2px solid var(--accent);padding-left:13px}.civic-boundary p{line-height:1.55;margin-bottom:0}.civic-actions{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:19px}.civic-actions a{color:var(--accent);font-weight:650;text-decoration:underline;text-underline-offset:4px;font-size:14px}.flagship .project-links{flex-wrap:wrap;row-gap:10px}.flagship .project-links a:focus-visible,.civic-actions a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:850px){.civic-evidence{grid-template-columns:1fr}.civic-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.civic-stats>div{padding:9px}.civic-stats span{font-size:13px}}
