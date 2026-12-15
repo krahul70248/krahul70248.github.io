@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site
-          cp -- .nojekyll index.html brief.html app.js style.css favicon.svg social.png robots.txt sitemap.xml \
+          cp -- .nojekyll index.html brief.html app.js style.css favicon.svg social.png robots.txt sitemap.xml sitemap.txt \
             Rahul_Kumar_SDE_Resume_Updated.pdf Rahul_Kumar_Business_Operations_Resume.pdf _site/
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3

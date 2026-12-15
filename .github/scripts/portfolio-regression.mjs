@@ -148,3 +148,10 @@ test('personal profile structured data and sitemap establish a consistent crawla
  assert.equal([...sitemap.matchAll(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)].length,2);
  assert.match(sitemap,/<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
 });
+
+test('plain text sitemap fallback matches the published XML sitemap',()=>{
+ const canonical=[...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>x[1]);
+ assert.deepEqual(read('sitemap.txt').trim().split('\n'),canonical);
+ assert.match(read('.github/workflows/deploy-pages.yml'),/sitemap\.xml sitemap\.txt/);
+ assert.match(home,/>Open BizPilot AI<\/a>/); assert.match(home,/>Shop Diksha Enterprises Kunauli<\/a>/);
+});
