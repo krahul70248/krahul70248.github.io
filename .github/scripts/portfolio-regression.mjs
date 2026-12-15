@@ -92,3 +92,46 @@ test('JAN-DRISHTI engineering evidence and current upstream submissions are visi
  assert.ok(brief.includes('34 open upstream submissions across 14 projects'));
  assert.ok(home.includes('href="https://github.com/krahul70248/Decision-Compass/pull/1"'));
 });
+
+test('both public pages have unique canonical URLs, crawlable metadata and share previews',()=>{
+ for(const [html,url] of [[home,origin+'/'],[brief,origin+'/brief.html']]){
+  assert.ok(html.includes('<link rel="canonical" href="'+url+'"'));
+  assert.ok(html.includes('<meta property="og:url" content="'+url+'"'));
+  for(const name of ['description','twitter:card','robots'])assert.match(html,new RegExp('<meta name="'+name+'" content="[^"]+"'));
+  for(const name of ['og:title','og:description','og:image','og:image:alt'])assert.match(html,new RegExp('<meta property="'+name+'" content="[^"]+"'));
+  assert.doesNotMatch(html,/<meta name="robots" content="[^"]*noindex/);
+ }
+ assert.match(home,/<main id="main" tabindex="-1">/);
+ assert.match(home,/<h1>Rahul Kumar <em>Software engineer<\/em><\/h1>/);
+ assert.match(read('style.css'),/\.header nav\{[^}]*flex-wrap:wrap/);
+ assert.match(read('style.css'),/prefers-reduced-motion:reduce/);
+});
+
+test('system theme is respected until an explicit choice, including denied storage',()=>{
+ const script=read('app.js');
+ for(const saved of [null,'dark','light','invalid','denied']){
+  let light=false, stored=null, writes=0, themeColor;
+  const theme={setAttribute(k,v){this[k]=v},addEventListener(n,f){this[n]=f}};
+  const media={matches:true,addEventListener(n,f){this[n]=f}};
+  const body={classList:{toggle(k,v){light=v},contains(){return light}}};
+  const doc={body,getElementById:id=>theme,querySelectorAll:()=>[],querySelector:()=>({setAttribute(k,v){themeColor=v}})};
+  const storage={getItem(){if(saved==='denied')throw Error('denied');return saved},setItem(k,v){if(saved==='denied')throw Error('denied');stored=v;writes++}};
+  vm.runInNewContext(script,{document:doc,localStorage:storage,matchMedia:()=>media});
+  assert.equal(light,saved!=='dark');
+  assert.equal(writes,0,'initial render must not override a system preference');
+  assert.equal(themeColor,light?'#f4f7fc':'#0a101b');
+  media.matches=false;media.change();
+  assert.equal(light,saved==='light');
+  theme.click();assert.equal(theme['aria-label'],light?'Switch to dark theme':'Switch to light theme');
+  if(saved!=='denied')assert.equal(stored,light?'light':'dark');
+  const selected=light;media.matches=!selected;media.change();assert.equal(light,selected);
+ }
+});
+
+test('published contribution status distinguishes passed contributor gates from merges',()=>{
+ for(const html of [home,brief]){
+  assert.ok(html.includes('Microsoft CLA passed on all five'));
+  assert.match(html,/(all eight|eight) AboutCode DCO checks passed/);
+  assert.doesNotMatch(html,/Microsoft contributor agreement pending|DCO sign-offs? remain pending/);
+ }
+});

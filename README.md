@@ -16,3 +16,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 Open http://127.0.0.1:8000/ and check project filters, both themes and the engineering brief. The site uses plain HTML, CSS and JavaScript. No package install or build is required.
 
 GitHub Pages publishes the root of main. Keep both résumé filenames in sync with the preview and download links. Upstream work remains subject to its original ownership and licensing.
+
+## Verification
+- Static checks cover local links, résumé integrity, canonical and Open Graph metadata, project filtering, storage-safe theme behavior and honest contributor status.
+- Portfolio QA also runs real Chromium tests at 320, 360, 390, 768, 1024 and 1440px. The browser tests verify keyboard navigation, overflow, project filters and theme persistence. The test runner is not a production dependency.
+- To reproduce browser tests locally: `npm install --no-save --ignore-scripts playwright@1.62.1`, then `npx --no-install playwright install chromium` and `node --test .github/scripts/portfolio-browser.mjs`.

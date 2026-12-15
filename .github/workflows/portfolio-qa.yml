@@ -14,3 +14,17 @@ jobs:
         with:
           node-version: '24'
       - run: node --test .github/scripts/portfolio-regression.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned browser test runner
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
+      - name: Install Chromium for testing
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Responsive and accessibility smoke tests
+        run: node --test .github/scripts/portfolio-browser.mjs
