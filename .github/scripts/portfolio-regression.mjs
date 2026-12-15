@@ -135,3 +135,16 @@ test('published contribution status distinguishes passed contributor gates from 
   assert.doesNotMatch(html,/Microsoft contributor agreement pending|DCO sign-offs? remain pending/);
  }
 });
+
+test('personal profile structured data and sitemap establish a consistent crawlable identity',()=>{
+ const extract=html=>JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+ const graph=extract(home)['@graph'],site=graph.find(x=>x['@type']==='WebSite'),profile=graph.find(x=>x['@type']==='ProfilePage');
+ assert.equal(site.url,origin+'/');assert.equal(profile.url,origin+'/');assert.equal(profile.mainEntity.name,'Rahul Kumar');
+ assert.equal(profile.mainEntity.alternateName,'krahul70248');assert.equal(profile.mainEntity.affiliation.name,'Indian Institute of Information Technology Lucknow');
+ assert.equal(profile.isPartOf['@id'],site['@id']);assert.equal(site.publisher['@id'],profile.mainEntity['@id']);
+ assert.equal(extract(brief).about['@id'],profile.mainEntity['@id']);assert.equal(extract(brief).url,origin+'/brief.html');
+ assert.match(home,/<title>Rahul Kumar \| IIIT Lucknow/);assert.match(brief,/<title>Rahul Kumar \| IIIT Lucknow/);
+ const sitemap=read('sitemap.xml');assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>x[1]),[origin+'/',origin+'/brief.html']);
+ assert.equal([...sitemap.matchAll(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)].length,2);
+ assert.match(sitemap,/<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+});
