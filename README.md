@@ -21,3 +21,7 @@ GitHub Pages publishes the root of main. Keep both résumé filenames in sync wi
 - Static checks cover local links, résumé integrity, canonical and Open Graph metadata, project filtering, storage-safe theme behavior and honest contributor status.
 - Portfolio QA also runs real Chromium tests at 320, 360, 390, 768, 1024 and 1440px. The browser tests verify keyboard navigation, overflow, project filters and theme persistence. The test runner is not a production dependency.
 - To reproduce browser tests locally: `npm install --no-save --ignore-scripts playwright@1.62.1`, then `npx --no-install playwright install chromium` and `node --test .github/scripts/portfolio-browser.mjs`.
+
+## December 16 engineering review evidence
+
+The four public first-party draft PRs are linked from both entry points (BizPilot, VidSense, Decision Compass and Diksha Enterprises). They are under review and not a claim of deployment, merge or upstream contribution. JAN-DRISHTI's private engineering branch stays off the public portfolio; its existing public case study remains. The canonical XML and plain-text sitemaps remain aligned and the existing public verification metadata is preserved. The static QA checks draft labels and links, not future approval or index ranking.
