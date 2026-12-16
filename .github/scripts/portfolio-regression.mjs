@@ -155,3 +155,15 @@ test('plain text sitemap fallback matches the published XML sitemap',()=>{
  assert.match(read('.github/workflows/deploy-pages.yml'),/sitemap\.xml sitemap\.txt/);
  assert.match(home,/>Open BizPilot AI<\/a>/); assert.match(home,/>Shop Diksha Enterprises Kunauli<\/a>/);
 });
+
+test('recent first-party engineering evidence links are labeled as drafts on both public entry points',()=>{
+ for(const [repo,number] of [['BizPilot-AI',19],['VidSense-AI',27],['Decision-Compass',3],['Diksha-Enterprises',4]]){
+  const url='https://github.com/krahul70248/'+repo+'/pull/'+number;
+  for(const html of [home,brief]){
+   assert.match(html,new RegExp('href="'+url+'"[^>]*>Draft engineering review</a>'));
+  }
+ }
+ assert.equal((brief.match(/not deployed\)/g)||[]).length,4);
+ // The private JAN-DRISHTI draft remains off the public portfolio.
+ assert.doesNotMatch(home+brief,/github\.com\/krahul70248\/JAN-DRISHTI\/pull\/19/);
+});
